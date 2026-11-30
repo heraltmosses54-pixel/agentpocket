@@ -1,0 +1,17 @@
+# Build + dependency outputs
+node_modules/
+out/
+dist/
+coverage/
+
+# Local secrets / runtime state (never commit)
+.env.local
+.env
+ledger.json
+demo-ledger.json
+demo-rules.json
+*.log
+
+# OS / editor
+.DS_Store
+cache/
