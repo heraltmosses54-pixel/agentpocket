@@ -1,0 +1,19 @@
+{
+  "name": "agentpocket-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AgentPocket agent runner: rule-based autonomous payments with scoped session keys on Aevum testnet",
+  "license": "MIT",
+  "bin": {
+    "agentpocket-agent": "./src/runner.mjs"
+  },
+  "scripts": {
+    "start": "node src/runner.mjs --watch",
+    "once": "node src/runner.mjs --once",
+    "demo": "node demo-fork.mjs"
+  },
+  "dependencies": {
+    "viem": "^2.38.0"
+  }
+}

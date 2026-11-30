@@ -1,0 +1,14 @@
+{
+  "payments": {
+    "weather-feed:498891": {
+      "txHash": "0xc2efb9beaf8b15603b80c0b6f9102fdd562838812ccfaaf61d64d66369f45c27",
+      "blockNumber": "4482452",
+      "amount": "100000",
+      "paidAt": "2026-11-30T03:24:03.864Z",
+      "service": "weather-data-feed"
+    },
+    "weather-feed": {
+      "count": 1
+    }
+  }
+}

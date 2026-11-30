@@ -1,0 +1,12 @@
+[
+  {
+    "id": "weather-feed",
+    "service": "weather-data-feed",
+    "payee": "0x1F77a00f384EBEeb591200505DcfB142C5336335",
+    "amount": "100000",
+    "intervalSeconds": 3600,
+    "maxPayments": 10,
+    "memo": "weather-data-feed",
+    "keyId": 1
+  }
+]
