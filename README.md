@@ -111,11 +111,11 @@ never shared) — the address is all the faucet needs.
 3. ✅ Deployed 2026-11-30:
    `cd contracts && forge script script/Deploy.s.sol --rpc-url aevum --broadcast --legacy --account aevum-deployer`
    → AgentPocket at
-   **`0x2aed2d5EE0aAde062D56cEa71B09A34Ca6B1BB7e`** (block 4,499,524), deploy tx
+   **`0x2aed2d5EE0aAde062D56cEa71B09A34Ca6B1BB7e`** (block 4,495,684), deploy tx
    [`0x28b97063cf5fd84ff2aa984bec6dedced7127c36d025dfcefbda40a0871967a5`](https://explorer-test.qday.info/tx/0x28b97063cf5fd84ff2aa984bec6dedced7127c36d025dfcefbda40a0871967a5),
    gas 1,739,600 @ 1 gwei ≈ 0.00174 tQDAY. Owner = deployer.
 4. ✅ `VITE_POCKET_ADDRESS=0x2aed2d5EE0aAde062D56cEa71B09A34Ca6B1BB7e` and
-   `VITE_DEPLOY_BLOCK=4499524` set in `web/.env.local`; `npm run build` passes and the
+   `VITE_DEPLOY_BLOCK=4495684` set in `web/.env.local`; `npm run build` passes and the
    dashboard serves the live pocket. Agent + dashboard run against the real testnet.
 
 ## On-chain evidence
@@ -126,7 +126,7 @@ https://explorer-test.qday.info. Full run in `agent/demo-live-summary.json`.
 
 | Step | Evidence |
 |---|---|
-| Pocket deployed | [`0x2aed2d5EE0aAde062D56cEa71B09A34Ca6B1BB7e`](https://explorer-test.qday.info/address/0x2aed2d5EE0aAde062D56cEa71B09A34Ca6B1BB7e) (block 4,499,524) |
+| Pocket deployed | [`0x2aed2d5EE0aAde062D56cEa71B09A34Ca6B1BB7e`](https://explorer-test.qday.info/address/0x2aed2d5EE0aAde062D56cEa71B09A34Ca6B1BB7e) (block 4,495,684) |
 | Deploy tx | [`0x28b97063cf5fd84ff2aa984bec6dedced7127c36d025dfcefbda40a0871967a5`](https://explorer-test.qday.info/tx/0x28b97063cf5fd84ff2aa984bec6dedced7127c36d025dfcefbda40a0871967a5) |
 | Agent wallet funded 0.05 tQDAY (gas) | [`0x19c8202109462f37145ec23138d9270eb4d1e1cab324527c278e0c6fcd139a21`](https://explorer-test.qday.info/tx/0x19c8202109462f37145ec23138d9270eb4d1e1cab324527c278e0c6fcd139a21) |
 | Owner deposits 2 tUSD8 | [`0xaa4ac456754d08199b27b9befc36ae7c55c92655d7a780e534779a45a87ed9ae`](https://explorer-test.qday.info/tx/0xaa4ac456754d08199b27b9befc36ae7c55c92655d7a780e534779a45a87ed9ae) |

@@ -56,7 +56,7 @@ the hashes will resolve at `https://explorer-test.qday.info/tx/<hash>`.
 
 ## Live testnet demo — DONE 2026-11-30 (`agent/demo-live.mjs`, exit 0)
 
-Pocket `0x2aed2d5EE0aAde062D56cEa71B09A34Ca6B1BB7e` (block 4,499,524). Re-run the same flow
+Pocket `0x2aed2d5EE0aAde062D56cEa71B09A34Ca6B1BB7e` (block 4,495,684). Re-run the same flow
 any time with:
 
 ```bash
