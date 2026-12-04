@@ -2,7 +2,7 @@
 // Connect a wallet, fund a pocket, issue scoped session keys to agents,
 // watch them pay for services, and revoke a key in one click.
 // Written fresh for AgentPocket (Vite + React + viem, no wallet SDKs).
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   createPublicClient,
   createWalletClient,
@@ -132,8 +132,10 @@ export default function App() {
   const pocketAddr: Address | null = isAddress(pocket) ? (pocket.trim() as Address) : null;
   const isOwner = account !== null && owner !== null && account.toLowerCase() === owner.toLowerCase();
 
+  const refreshing = useRef(false);
   const refresh = useCallback(async () => {
-    if (!publicClient || !pocketAddr) return;
+    if (!publicClient || !pocketAddr || refreshing.current) return;
+    refreshing.current = true;
     setLoading(true);
     try {
       const [bal, own, nextId] = await Promise.all([
@@ -141,6 +143,7 @@ export default function App() {
         publicClient.readContract({ address: pocketAddr, abi: pocketAbi, functionName: "owner" }),
         publicClient.readContract({ address: pocketAddr, abi: pocketAbi, functionName: "nextKeyId" }),
       ]);
+      setError(null);
       setBalance(bal as bigint);
       setOwner(own as Address);
       const ids = Array.from({ length: Number(nextId as bigint) - 1 }, (_, i) => i + 1);
@@ -185,28 +188,33 @@ export default function App() {
         })),
       );
       setPayees(named);
-      // Activity: all pocket events from the deploy block, chunked (Aevum caps at 1,000 blocks).
+      // Activity: all pocket events from the deploy block in ONE chunked pass
+      // (Aevum caps eth_getLogs at 1,000 blocks; one pass per event type was
+      // 6x the requests and never finished once the chain advanced).
       const from = BigInt(deployBlock || "0");
-      const rows2: ActivityRow[] = [];
-      for (const kind of ["PocketFunded", "KeyCreated", "KeyRevoked", "AgentPaid", "Withdrawn", "PayeeRegistered"]) {
-        const logs = (await getLogsChunked(publicClient, {
-          address: pocketAddr,
-          event: eventAbi(kind),
-          fromBlock: from,
-        })) as {
-          args: Record<string, unknown>;
-          transactionHash: string;
-          blockNumber: bigint;
-        }[];
-        for (const l of logs) {
-          rows2.push({ kind, summary: describeEvent(kind, l.args), txHash: l.transactionHash, block: l.blockNumber });
-        }
-      }
+      const kinds = ["PocketFunded", "KeyCreated", "KeyRevoked", "AgentPaid", "Withdrawn", "PayeeRegistered"];
+      const logs = (await getLogsChunked(publicClient, {
+        address: pocketAddr,
+        events: kinds.map((k) => eventAbi(k)),
+        fromBlock: from,
+      })) as {
+        eventName: string;
+        args: Record<string, unknown>;
+        transactionHash: string;
+        blockNumber: bigint;
+      }[];
+      const rows2: ActivityRow[] = logs.map((l) => ({
+        kind: l.eventName,
+        summary: describeEvent(l.eventName, l.args),
+        txHash: l.transactionHash,
+        block: l.blockNumber,
+      }));
       rows2.sort((a, b) => Number(b.block - a.block));
       setActivity(rows2.slice(0, 30));
     } catch (e) {
       setError(plainError(e));
     } finally {
+      refreshing.current = false;
       setLoading(false);
     }
   }, [publicClient, pocketAddr, deployBlock]);
