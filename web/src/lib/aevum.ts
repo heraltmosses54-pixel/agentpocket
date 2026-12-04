@@ -3,7 +3,8 @@ import { parseAbi, defineChain, type Address, type PublicClient, type AbiEvent }
 
 export const AEVUM_CHAIN_ID = 44005;
 export const AEVUM_FORK_CHAIN_ID = 440050;
-export const AEVUM_RPC = "https://rpc-test.qday.info";
+export const AEVUM_RPC =
+  (import.meta.env.VITE_AEVUM_RPC as string | undefined) ?? "https://rpc-test.qday.info";
 export const FORK_RPC = "http://127.0.0.1:8555";
 export const EXPLORER = "https://explorer-test.qday.info";
 export const TUSD8_ADDRESS: Address = "0x456569838f1d43009A91ebA4263147Afd7233483";
@@ -150,19 +151,38 @@ export function plainError(err: unknown): string {
  */
 export async function getLogsChunked(
   client: PublicClient,
-  { address, event, fromBlock, toBlock }: {
+  { address, event, events, fromBlock, toBlock }: {
     address: Address;
-    event: AbiEvent;
+    event?: AbiEvent;
+    events?: AbiEvent[];
     fromBlock: bigint;
     toBlock?: bigint;
   },
 ) {
   const end = toBlock ?? (await client.getBlockNumber());
-  const out: unknown[] = [];
+  const ranges: [bigint, bigint][] = [];
   for (let start = fromBlock; start <= end; start += MAX_LOG_RANGE) {
-    const stop = start + MAX_LOG_RANGE - 1n > end ? end : start + MAX_LOG_RANGE - 1n;
-    const logs = await client.getLogs({ address, event, fromBlock: start, toBlock: stop } as never);
-    out.push(...(logs as unknown[]));
+    ranges.push([start, start + MAX_LOG_RANGE - 1n > end ? end : start + MAX_LOG_RANGE - 1n]);
   }
-  return out;
+  // Fetch chunks with bounded concurrency: a sequential scan from the deploy
+  // block is hundreds of requests once the chain has advanced, which left the
+  // activity feed loading for minutes.
+  const CONCURRENCY = 12;
+  const perRange: unknown[][] = new Array(ranges.length);
+  let next = 0;
+  async function worker() {
+    while (next < ranges.length) {
+      const i = next++;
+      const [from, to] = ranges[i];
+      const filter = events ? { events } : { event };
+      perRange[i] = (await client.getLogs({
+        address,
+        ...filter,
+        fromBlock: from,
+        toBlock: to,
+      } as never)) as unknown[];
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, ranges.length) }, worker));
+  return perRange.flat();
 }
